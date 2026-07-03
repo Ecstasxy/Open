@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I Love You, Leo.</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        @font-face {
+            font-family: 'pixel';
+            src: url('pixel.ttf') format('truetype');
+        }
+
+        @font-face {
+            font-family: 'Eternalo';
+            src: url('Eternalo.ttf') format('truetype');
+        }
+            /* --- 1. CSS RESET & GLOBAL VARIABLES --- */
+        :root {
+            --primary: #acd0ff; /* Merah Hati */
+            --dark: #0f0f0f;    /* Hitam Pekat */
+            --glass: rgba(255, 255, 255, 0.1);
+            --text: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* Biar teks gak ke-blok saat main game */
+        }
+
+        body {
+            background-color: var(--dark);
+            color: var(--text);
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden; /* Supaya tidak ada scrollbar browser */
+            height: 100vh;
+            width: 100vw;
+            transition: background 1s ease;
+        }
+
+        /* --- 2. BACKGROUND ANIMATIONS (FALLING HEARTS) --- */
+        .heart-bg {
+            position: fixed;
+            top: -10vh;
+            color: var(--primary);
+            font-size: 20px;
+            animation: fall linear forwards;
+            z-index: 0;
+            opacity: 0.7;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        /* --- 3. CONTAINER UTAMA --- */
+        #app {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- 4. SLIDER SYSTEM --- */
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.8s ease-in-out;
+            transform: scale(0.9);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .slide.active {
+            opacity: 1;
+            pointer-events: all;
+            transform: scale(1);
+        }
+
+        .switch{
+    position:relative;
+    display:inline-block;
+    width:80px;
+    height:40px;
+}
+
+.switch input{
+    display:none;
+}
+
+.slider{
+    position:absolute;
+    inset:0;
+    background:#555;
+    border-radius:50px;
+    cursor:pointer;
+}
+
+.slider::before{
+    content:'';
+    position:absolute;
+    width:30px;
+    height:30px;
+    left:5px;
+    top:5px;
+    background:white;
+    border-radius:50%;
+    transition:.3s;
+}
+
+input:checked + .slider{
+    background:#ff1a1a;
+}
+
+input:checked + .slider::before{
+    transform:translateX(40px);
+}
+
+        /* --- 5. STYLING ELEMEN --- */
+        h1, h2 {
+            font-family: 'pixel', cursive;
+            color: var(--primary);
+            text-shadow: 0 0 10px rgba(26, 152, 255, 0.7);
+            margin-bottom: 20px;
+        }
+
+        h3 {
+            font-family: 'Eternalo', sans-serif;
+            font-size: 150%;
+            color: var(--primary);
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        h4 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+        
+        h1 { font-size: 3.5rem; }
+        h2 { font-size: 2rem; }
+        p { font-size: 1.1rem; line-height: 1.6; max-width: 600px; margin-bottom: 20px;}
+
+        .glass-box {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            max-width: 90%;
+            width: 500px;
+        }
+
+        /* Tombol */
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        .btn-sec {
+            background: transparent;
+            border: 2px solid white;
+        }
+
+        /* Navigasi Slide */
+        .nav-btn {
+            position: absolute;
+            bottom: 30px;
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            z-index: 100;
+        }
+        .nav-next { right: 30px; }
+        .nav-prev { left: 30px; }
+
+        /* --- 6. GAME ASSETS --- */
+        .game-target {
+            font-size: 3rem;
+            position: absolute;
+            cursor: pointer;
+            animation: float 2s infinite ease-in-out;
+        }
+        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-20px)} }
+
+        .ttt-board{
+    display:grid;
+    grid-template-columns:repeat(3,80px);
+    gap:10px;
+    justify-content:center;
+    margin-top:20px;
+}
+
+.ttt-cell{
+    width:80px;
+    height:80px;
+    background:rgba(255,255,255,.1);
+    border-radius:15px;
+    font-size:40px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    cursor:pointer;
+}
+
+.ttt-cell:hover{
+    background:rgba(255,255,255,.2);
+}
+
+        /* --- 7. MUSIC PLAYER --- */
+        .music-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(0,0,0,0.5);
+            padding: 10px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .music-anim div {
+            width: 5px; height: 20px; background: var(--primary);
+            animation: sound 1s infinite;
+        }
+        @keyframes sound { 0%,100%{height: 10px} 50%{height: 30px} }
+
+        /* --- 8. GALLERY & IMAGES --- */
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        .photo-grid img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 2px solid white;
+        }
+        
+        .couple-anim {
+            font-size: 5rem;
+            animation: beat 1s infinite;
+        }
+        @keyframes beat { 0%,100%{transform:scale(1)} 50%{transform:scale(1.2)} }
+
+        /* Trap Button */
+        #btnNo { position: relative; transition: 0.1s; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            .glass-box { width: 90%; }
+        }
+
+        .slide17-scroll{
+    overflow-y:auto;
+    -webkit-overflow-scrolling: touch;
+}
+    </style>
+</head>
+
+<body>
+
+    <div class="music-control">
+        <div class="music-anim" id="musicVisual"
+            style="display:none; gap:3px;">
+            <div></div><div></div><div></div>
+        </div>
+        <button class="btn" style="padding: 5px 15px; font-size: 12px;" onclick="toggleMusic()">🎵 Play-Pause</button>
+    </div>
+
+    <audio id="song1" loop>
+        <source src="Perfect.m4a" type="audio/m4a">
+    </audio>
+    <audio id="song2" loop>
+        <source src="IWBY.mp3" type="audio/mp3">
+    </audio>
+    <audio id="sfxPop">
+        <source src="pop.mp3" type="audio/mp3">
+    </audio>
+    <audio id="sfxSuccess">
+        <source src="yeywin.mp3" type="audio/mp3">
+    </audio>
+    <audio id="sfxLoading">
+        <source src="loading.mp3" type="audio/mp3">
+    </audio>
+        <audio id="sfxOn">
+        <source src="on.mp3" type="audio/mp3">
+    </audio>
+
+    <div id="app">
+        
+        <div class="slide active" id="slide1">
+            <div class="glass-box">
+                <h1>Hi tiny bunny.</h1>
+                <p>Before we continue,</p>
+                <p>I have a little challenge for you.</p>
+                <p>Ready?</p>
+                <button class="btn" onclick="nextSlide()">Yes</button>
+            </div>
+        </div>
+
+        <div class="slide" id="slide2">
+            <div class="glass-box">
+                <h2>Special songs for you</h2>
+                <p>choose your favorite:</p>
+
+                <button class="btn" onclick="selectMusic(1)">🎹</button>
+                <button class="btn" onclick="selectMusic(2)">🎸</button>
+                
+            </div>
+        </div>
+
+        <div class="slide" id="slide3">
+            <div class="glass-box">
+                <h2>Turn On Love Mode ❤️</h2>
+
+            <label class="switch">
+                <input type="checkbox" id="loveSwitch">
+                <span class="slider"></span>
+            </label>
+
+                <p id="loveText">Love Mode OFF</p>
+            </div>
+        </div>
+
+        <div class="slide" id="slide4">
+
+    <div class="glass-box">
+        <h2>Tic Tac Toe</h2>
+        <p id="tttMessage">Win the game.</p>
+
+        <div id="ticTacToeBoard" class="ttt-board">
+            <div class="ttt-cell" onclick="playTTT(0)"></div>
+            <div class="ttt-cell" onclick="playTTT(1)"></div>
+            <div class="ttt-cell" onclick="playTTT(2)"></div>
+            <div class="ttt-cell" onclick="playTTT(3)"></div>
+            <div class="ttt-cell" onclick="playTTT(4)"></div>
+            <div class="ttt-cell" onclick="playTTT(5)"></div>
+            <div class="ttt-cell" onclick="playTTT(6)"></div>
+            <div class="ttt-cell" onclick="playTTT(7)"></div>
+            <div class="ttt-cell" onclick="playTTT(8)"></div>
+        </div>
+    </div>
+
+</div>
+
+<div class="slide" id="slide5">
+
+    <div class="glass-box">
+        <h2>Good Job Tiny Bunny</h2>
+
+        <p>Mau lanjut game lagi?</p>
+
+        <button class="btn" onclick="goCatchHeart()">
+            Next Game 🎮
+        </button>
+
+        <button class="btn btn-sec" onclick="skipGame()">
+            Skip ⏭️
+        </button>
+    </div>
+
+</div>
+
+        <div class="slide" id="slide6">
+            <h2>Catch 10 Hearts</h2>
+            <p>Come on little bunny</p>
+            <p>Catch them for a reward</p>
+            <h3 id="scoreBoard">Score: 0/10</h3>
+            <div id="gameArea" style="width:100%; height:300px; position:relative;">
+                </div>
+        </div>
+
+        <div class="slide" id="slide7">
+
+    <div class="glass-box">
+        <h2>Love Intensity ❤️</h2>
+
+        <h1 id="lovePercent">0%</h1>
+
+        <div style="
+            width:100%;
+            height:25px;
+            background:rgba(255,255,255,.15);
+            border-radius:20px;
+            overflow:hidden;
+            margin-top:20px;
+        ">
+            <div id="loveBar" style="
+                width:0%;
+                height:100%;
+                background:linear-gradient(to right,#ff4d6d,#ff85a2);
+                transition:width .1s linear;
+            "></div>
+        </div>
+
+        <p id="loveTextMeter" style="margin-top:20px">
+            Calculating...
+        </p>
+
+    </div>
+
+</div>
+
+        <div class="slide" id="slide8">
+            <div class="glass-box">
+                <p>Hi</p>
+                <h3 id="namesDisplay">Leo Arthur de Arvelion</h3>
+                <p>Happy monthsarry yang ke-<span id="monthCountTitle">X</span></p>
+            </div>
+        </div>
+
+        <div class="slide" id="slide9">
+            <div class="glass-box">
+                <p>Wait, I have a weird question for you.</p>
+                <h4 style="font-size: large;">Do you love me, Leo?</h4>
+                <br>
+                <button class="btn" onclick="alert('Alright. Thanks.'); nextSlide();">Yes I Love You, Mr. Karel</button>
+                <button class="btn btn-sec" id="btnNo" onmouseover="moveButton()" onclick="alert('Wow. Besar Ya usaha nya untuk tekan ini. Fine, Leo Arthur de Arvelion.');">No</button>
+            </div>
+        </div>
+
+        <div class="slide" id="slide10">
+            <div class="glass-box">
+                <h4>This is the time we've been through</h4>
+                <div id="timer" style="font-size: 1.5rem; font-weight: bold; margin: 20px 0; color: var(--primary);">Loading...</div>
+                <p>I hope this will last forever.</p>
+            </div>
+        </div>
+
+        <div class="slide" id="slide11">
+            <div class="couple-anim">𖨆 ♡ 𖨆</div>
+            <h4>Ilustrasi kita kalau di stickman universe haha</h4>
+        </div>
+
+        <div class="slide" id="slide12">
+            <div class="glass-box">
+                <h2>Our Moments</h2>
+                <div class="photo-grid">
+                    <img src="foto1.jpg" alt="Foto 1"> <img src="foto2.jpg" alt="Foto 2"> <img src="foto3.jpg" alt="Foto 3"> <img src="foto4.jpg" alt="Foto 4"> </div>
+                <p>Just special conversation hahaha</p>
+            </div>
+        </div>
+
+        <div class="slide" id="slide13">
+            <div class="glass-box">
+                <h4 style="font-size:2rem">Do you know that you are very special to me? Your notifications are always what I wait for, and your warm hugs are what I miss. I miss you, Leo.</h4>
+            </div>
+        </div>
+
+        <div class="slide" id="slide14">
+            <div class="glass-box">
+                <h2>Trend</h2>
+                <p>Bukan editan saya. Nanti pakai kalau mau.</p>
+                <div class="photo-grid">
+                    <img src="grid1.jpg" alt="Foto 1">
+                    <img src="grid2.jpg" alt="Foto 4">
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" id="slide15">
+            <div class="glass-box">
+                <p>Every second with you is really precious to me. Thank you for being the reason my days are so beautiful, Leo.</p>
+            </div>
+        </div>
+
+        <div class="slide" id="slide16">
+            <div class="glass-box" style="height: 400px; overflow-y: scroll;">
+                <h2>💌</h2>
+                <p style="text-align: justify; padding: 10px;">
+                    Halo, sayang.<br><br>
+                    Saya cuma mau bilang terimakasih telah menjadi rumah yang terbaik, maaf kalau kadang saya nyebelin kadang bikin kamu marah dulu walau candu. Tapi satu hal yang pasti, sayang nya saya ke kamu nggak pernah berkurang.<br><br>
+                    Terima kasih telah hadir. Terima kasih telah bertahan atas hidupmu dan melewati setiap masalah. Saya harap kita bisa lewati banyak bulan dan tahun lain nya bersama. I'll always remember the first time you came.<br><br>
+                    Ngl I'm so happy to spend days with you. You're cute and delicate that you make me love you. Last but not least. Happy first mensiversarry, bunny♡<br><br>
+                    I Love You More Than Words Can I Say. My love for you is like Universe. Always expanding and never ending And I love being yours and will always being like that. I Love you more and more.<br><br>
+                    Maaf hanya ini yang bisa saya usahakan untuk merayakan.
+                </p>
+            </div>
+        </div>
+
+        <div class="slide" id="slide17">
+             <div class="couple-anim">❤️</div>
+            <h4>Harapan saya,</h4>
+            <p>Semoga senyum mu tidak pernah pudar, tubuhmu selalu hangat dan sehat, bahagia selalu menyertai mu.</p>
+            <p>Se sibuk apapun diri mu, jangan lupa untuk merawat diri sendiri ya. Dokter kecil juga harus sehat.</p>
+        </div>
+
+        <div class="slide" id="slide18">
+            <div class="glass-box">
+                <h4 style="font-size: large;" margin-bottom="20px">Just that. And I Love You.</h4><br><br>
+                <a href="https://t.me/ecstasny?text=Hai%20karel%20ganteng.%20Aku%20sudah%20lihat%20dan%20memenangkan%20semua%20game%20nya.%20Boleh%20aku%20minta%20ice%20cream%20sebagai%20hadiah%20nya?%20" class="btn" target="_blank">Claim Your Ice Cream here.</a>
+                <br><br>
+                <button class="btn btn-sec" onclick="location.reload()">Ulangi Web ↺</button>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="nav-btn nav-prev" onclick="prevSlide()">❮ Back</div>
+    <div class="nav-btn nav-next" onclick="nextSlide()">Next ❯</div>
+
+    <script>
+        // --- 1. KONFIGURASI TANGGAL & NAMA (UBAH DISINI) ---
+        const startDate = new Date("2026-06-02T00:00:00"); // Format: TAHUN-BULAN-TANGGAL
+        const coupleNames = "Leo Arthur de Arvelion";
+        const monthCount = 1; // Bulan ke berapa
+
+        // Setup Awal
+        document.getElementById('namesDisplay').innerText = coupleNames;
+        document.getElementById('monthCountTitle').innerText = monthCount;
+
+        // --- 2. LOGIKA SLIDER ---
+        let currentSlide = 1;
+        const totalSlides = 18;
+
+        let slideHistory = [];
+
+        document.getElementById('loveSwitch').addEventListener('change', function(){
+
+    if(this.checked){
+
+                const popSound = document.getElementById('sfxOn');
+                popSound.currentTime = 0;
+                popSound.volume = 1.0;
+                popSound.play();
+
+        document.getElementById('loveText').innerHTML =
+        '<span style="color: red;">Love Mode ON ❤️</span>';
+
+        setTimeout(()=>{
+            nextSlide();
+        },1500);
+    }
+});
+
+function showSlide(n, saveHistory = true) {
+
+    if(saveHistory){
+        slideHistory.push(currentSlide);
+    }
+
+    document.querySelectorAll('.slide')
+        .forEach(s => s.classList.remove('active'));
+
+    currentSlide = n;
+
+    if(currentSlide > totalSlides)
+        currentSlide = totalSlides;
+
+    if(currentSlide < 1)
+        currentSlide = 1;
+
+    document.getElementById('slide' + currentSlide)
+        .classList.add('active');
+
+    if(currentSlide === 4) startTTT();
+
+    if(currentSlide === 7) startLoveMeter();
+}
+
+
+function nextSlide(){
+    showSlide(currentSlide + 1);
+}
+
+function prevSlide(){
+
+    if(currentSlide === 8 && skippedGame){
+        currentSlide = 5;
+        showSlide(currentSlide);
+        return;
+    }
+
+    currentSlide--;
+    showSlide(currentSlide);
+}
+        function goCatchHeart(){
+            slideHistory.push(currentSlide);
+    showSlide(6);
+    startGame();
+}
+
+function skipGame(){
+
+    let skippedGame = false;
+
+    currentSlide = 7;
+    showSlide(currentSlide);
+}
+
+        // --- 3. LOGIKA MUSIK ---
+        let currentAudio = null;
+        let isPlaying = false;
+
+        function selectMusic(choice) {
+            if(currentAudio) {
+                currentAudio.pause();
+                currentAudio.currentTime = 0;
+            }
+
+            currentAudio = document.getElementById('song' + choice);
+            currentAudio.play().then(() => {
+                isPlaying = true;
+                document.getElementById('musicVisual').style.display = 'flex';
+                nextSlide();
+            }).catch(e => {
+    console.error(e);
+    alert("Musik gagal diputar");
+});
+        }
+
+        function toggleMusic() {
+            if(!currentAudio) currentAudio = document.getElementById('song1'); // Default
+            
+            if (isPlaying) {
+                currentAudio.pause();
+                document.getElementById('musicVisual').style.display = 'none';
+            } else {
+                currentAudio.play();
+                document.getElementById('musicVisual').style.display = 'flex';
+            }
+            isPlaying = !isPlaying;
+        }
+
+        // --- 4. GAME SEDERHANA (TANGKAP HATI) ---
+        let score = 0;
+        function startGame() {
+            const gameArea = document.getElementById('gameArea');
+            gameArea.innerHTML = ''; // Reset
+            score = 0;
+            document.getElementById('scoreBoard').innerText = "Skor: 0/10";
+            spawnTarget();
+        }
+
+        function spawnTarget() {
+            if (score >= 10) {
+
+const sfx = document.getElementById('sfxSuccess');
+
+sfx.currentTime = 0;
+sfx.play();
+
+setTimeout(() => {
+    sfx.pause();
+    sfx.currentTime = 0;
+}, 1500); // 2000 ms = 2 detik
+    
+
+    document.getElementById('gameArea').innerHTML =
+    "<h2 style='color:#fff'>Unlocked.</h2>";
+
+setTimeout(() => {
+    currentSlide = 7;
+    showSlide(currentSlide);
+}, 1500);
+
+    return;
+}
+
+            const gameArea = document.getElementById('gameArea');
+            const heart = document.createElement('div');
+            heart.innerHTML = '❤️';
+            heart.className = 'game-target';
+            
+            // Posisi Random
+            const x = Math.random() * (gameArea.offsetWidth - 50);
+            const y = Math.random() * (gameArea.offsetHeight - 50);
+            
+            heart.style.left = x + 'px';
+            heart.style.top = y + 'px';
+
+            heart.onclick = function() {
+                score++;
+                const popSound = document.getElementById('sfxPop');
+                popSound.currentTime = 0;
+                popSound.volume = 1.0;
+                popSound.play();
+
+                document.getElementById('scoreBoard').innerText = "Skor: " + score + "/10";
+                heart.remove();
+                spawnTarget();
+            };
+
+            gameArea.appendChild(heart);
+        }
+
+let loveInterval;
+
+function startLoveMeter(){
+
+    clearInterval(loveInterval);
+
+    let progress = 0;
+
+                const popSound = document.getElementById('sfxLoading');
+                popSound.currentTime = 0;
+                popSound.volume = 1.0;
+                popSound.play();
+
+    const percent =
+    document.getElementById("lovePercent");
+
+    const bar =
+    document.getElementById("loveBar");
+
+    const text =
+    document.getElementById("loveTextMeter");
+
+    loveInterval = setInterval(()=>{
+
+        progress++;
+
+        percent.innerText = progress + "%";
+        bar.style.width = progress + "%";
+
+        if(progress < 30){
+            text.innerText = "Loading feelings...";
+        }
+        else if(progress < 70){
+            text.innerText = "Analyzing bunny cuteness...";
+        }
+        else if(progress < 100){
+            text.innerText = "Too much love detected";
+        }
+        else{
+
+            text.innerText =
+            "Result: I Love You 100%";
+
+            clearInterval(loveInterval);
+
+            setTimeout(()=>{
+                currentSlide = 8;
+                showSlide(currentSlide);
+            },2000);
+        }
+
+    },35);
+}
+        // --- 5. FITUR TRAP BUTTON (Pindah saat di-hover) ---
+        function moveButton() {
+            const btn = document.getElementById('btnNo');
+            let randX = Math.random() * 80;
+            let randY = Math.random() * 80;
+            btn.style.position = 'fixed';
+            btn.style.left = randX + '%';
+            btn.style.top = randY + '%';
+        }
+
+        // --- 6. BACKGROUND CHANGER ---
+        function changeBg(type, value) {
+            const body = document.body;
+
+            if (type === 'image') {
+                body.style.backgroundImage = `linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('${value}')`;
+                body.style.backgroundSize = 'cover';
+                body.style.backgroundPosition = 'center';
+                setTimeout(() => {
+                    alert("Love this one?");
+                }, 700); // Jeda 100ms agar mata sempat melihat gambarnya dulu
+            } else {
+                body.style.backgroundImage = 'none';
+                body.style.backgroundColor = value;
+            }
+        }
+
+        // --- 7. COUNTUP TIMER ---
+        function updateTimer() {
+            const now = new Date();
+            const diff = now - startDate;
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('timer').innerText = 
+                `${days} Hari, ${hours} Jam, ${minutes} Menit, ${seconds} Detik`;
+        }
+        updateTimer();
+setInterval(updateTimer, 1000);
+
+        // --- 8. ANIMASI JATUH HATI (BACKGROUND) ---
+        let tttBoard = Array(9).fill("");
+let tttGameOver = false;
+let aiTimer;
+let thinkingText;
+
+function startTTT(){
+    tttBoard = Array(9).fill("");
+    tttGameOver = false;
+
+    document.querySelectorAll('.ttt-cell').forEach(cell=>{
+        cell.innerHTML = "";
+    });
+
+    document.getElementById("tttMessage").innerText =
+    "Menangkan game ini ya bub ❤️";
+}
+
+function playTTT(index){
+
+                const popSound = document.getElementById('sfxPop');
+                popSound.currentTime = 0;
+                popSound.volume = 1.0;
+                popSound.play();
+
+    if(tttBoard[index] !== "" || tttGameOver) return;
+
+    tttBoard[index] = "❤️";
+    renderTTT();
+
+if(checkTTTWinner("❤️")){
+
+    tttGameOver = true;
+
+    clearTimeout(aiTimer);
+    clearInterval(thinkingText);
+
+    document.getElementById("tttMessage").innerText =
+    "You Win!";
+
+    setTimeout(()=>{
+        currentSlide = 5;
+        showSlide(currentSlide);
+    },2000);
+
+    return;
+}
+
+document.getElementById("tttMessage").innerText =
+"Bunny is thinking";
+
+thinkingText = setInterval(() => {
+
+    const msg =
+    document.getElementById("tttMessage");
+
+    if(msg.innerText.endsWith("...")){
+        msg.innerText = "Bunny is thinking";
+    } else {
+        msg.innerText += ".";
+    }
+
+},300);
+
+aiTimer = setTimeout(() => {
+
+    if(tttGameOver) return;
+
+    clearInterval(thinkingText);
+
+    document.getElementById("tttMessage").innerText =
+    "Win this game";
+
+    aiMove();
+
+},1500);
+}
+
+function aiMove(){
+
+    let empty = [];
+
+                const popSound = document.getElementById('sfxPop');
+                popSound.currentTime = 0;
+                popSound.volume = 1.0;
+                popSound.play();
+
+    tttBoard.forEach((v,i)=>{
+        if(v==="") empty.push(i);
+    });
+
+    if(empty.length===0) return;
+
+    let move =
+    empty[Math.floor(Math.random()*empty.length)];
+
+    tttBoard[move] = "🤍";
+
+    renderTTT();
+
+if(checkTTTWinner("🤍")){
+
+    tttGameOver = true;
+
+    const popSound = document.getElementById('sfxSuccess');
+    popSound.currentTime = 0;
+    popSound.volume = 1.0;
+    popSound.play();
+
+    document.getElementById("tttMessage").innerText =
+    "Haha i win. Try again.";
+
+    setTimeout(()=>{
+        startTTT();
+    },2000);
+
+    return;
+}
+
+if(!tttBoard.includes("")){
+
+    tttGameOver = true;
+
+    document.getElementById("tttMessage").innerText =
+    "Draw 🤝 Try agai";
+
+    setTimeout(()=>{
+        startTTT();
+    },2000);
+
+    return;
+}
+}
+
+function renderTTT(){
+
+    document.querySelectorAll('.ttt-cell').forEach((cell,i)=>{
+        cell.innerHTML = tttBoard[i];
+    });
+}
+
+function checkTTTWinner(player){
+
+    const combos = [
+        [0,1,2],
+        [3,4,5],
+        [6,7,8],
+        [0,3,6],
+        [1,4,7],
+        [2,5,8],
+        [0,4,8],
+        [2,4,6]
+    ];
+
+    return combos.some(combo =>
+        combo.every(i => tttBoard[i]===player)
+    );
+}       
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-bg');
+            heart.innerText = Math.random() > 0.5 ? '❤️' : '🤍'; // Random merah atau putih
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.animationDuration = Math.random() * 3 + 2 + "s";
+            
+            document.body.appendChild(heart);
+            
+            setTimeout(() => {
+                heart.remove();
+            }, 5000);
+        }
+        setInterval(createHeart, 300); // Muncul setiap 300ms
+    </script>
+</body>
+</html>
